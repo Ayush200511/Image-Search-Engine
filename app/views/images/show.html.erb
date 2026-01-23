@@ -1,0 +1,46 @@
+<div class="container">
+
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+
+      <div
+        class="card p-3"
+        style="
+          box-shadow:0 6px 15px rgba(0,0,0,0.15);
+          animation: fadeIn 0.5s;
+        "
+      >
+        <img
+          src="<%= @image[:url] %>"
+          class="img-fluid mb-3"
+          style="border-radius:6px;"
+        >
+
+        <h5>Photographer</h5>
+        <p><%= @image[:name] %></p>
+
+        <% if @image[:desc].present? %>
+          <h5>Description</h5>
+          <p><%= @image[:desc] %></p>
+        <% end %>
+
+        <a
+          href="<%= @image[:download] %>"
+          target="_blank"
+          class="btn btn-success mt-3"
+        >
+          Download Image
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<style>
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+</style>

@@ -1,0 +1,58 @@
+<div class="container">
+
+  <!-- Search Form -->
+  <form method="get" action="/" class="mb-4">
+    <div class="input-group">
+      <input
+        type="text"
+        name="query"
+        value="<%= params[:query] %>"
+        class="form-control"
+        placeholder="Search images..."
+        style="border-radius:0; padding:12px;"
+      >
+      <button class="btn btn-primary px-4">Search</button>
+    </div>
+  </form>
+
+  <!-- Image Grid -->
+  <div class="row">
+    <% @images.each do |img| %>
+      <div class="col-md-3 mb-4">
+        <a href="<%= image_path(
+          id: img['id'],
+          url: img['urls']['regular'],
+          name: img['user']['name'],
+          desc: img['alt_description'],
+          download: img['links']['download']
+        ) %>"
+        style="text-decoration:none;">
+
+          <div
+            class="card"
+            style="
+              overflow:hidden;
+              transition:0.3s;
+              box-shadow:0 4px 10px rgba(0,0,0,0.1);
+            "
+            onmouseover="this.style.transform='scale(1.03)'"
+            onmouseout="this.style.transform='scale(1)'"
+          >
+            <img
+              src="<%= img['urls']['small'] %>"
+              loading="lazy"
+              class="card-img-top"
+              style="height:200px; object-fit:cover;"
+            >
+          </div>
+
+        </a>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @images.empty? && params[:query].present? %>
+    <p class="text-center text-muted">No images found.</p>
+  <% end %>
+
+</div>
