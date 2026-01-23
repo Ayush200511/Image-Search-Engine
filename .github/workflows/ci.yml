@@ -53,28 +53,37 @@ jobs:
       - name: Run unit tests
         run: bundle exec rails test
 
-  system-test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+ system-test:
+  runs-on: ubuntu-latest
+  env:
+    RAILS_ENV: test
 
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.2'
-          bundler-cache: true
+  steps:
+    - uses: actions/checkout@v4
 
-      - name: Setup test database
-        run: |
-          bundle exec rails db:create
-          bundle exec rails db:migrate
+    - uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.2'
+        bundler-cache: true
 
-      - name: Run system tests
-        run: bundle exec rails test:system
+    - name: Install Google Chrome
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y google-chrome-stable
 
-      - name: Upload screenshots
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: tmp/screenshots
-          if-no-files-found: ignore
+    - name: Setup test database
+      run: |
+        bundle exec rails db:create
+        bundle exec rails db:migrate
+
+    - name: Run system tests (headless)
+      run: bundle exec rails test:system
+
+    - name: Upload screenshots
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: screenshots
+        path: tmp/screenshots
+        if-no-files-found: ignore
+
