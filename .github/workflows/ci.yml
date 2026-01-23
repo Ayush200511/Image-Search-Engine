@@ -1,9 +1,9 @@
 name: CI
 
 on:
-  pull_request:
   push:
     branches: [ main ]
+  pull_request:
 
 jobs:
   scan_ruby:
@@ -13,13 +13,14 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
+          ruby-version: '3.2'
           bundler-cache: true
 
       - name: Brakeman scan
-        run: bin/brakeman --no-pager
+        run: bundle exec brakeman --no-pager
 
       - name: Bundler audit
-        run: bin/bundler-audit
+        run: bundle exec bundler-audit check --update
 
   lint:
     runs-on: ubuntu-latest
@@ -28,10 +29,11 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
+          ruby-version: '3.2'
           bundler-cache: true
 
       - name: Rubocop
-        run: bin/rubocop -f github
+        run: bundle exec rubocop -f github
 
   test:
     runs-on: ubuntu-latest
@@ -40,15 +42,16 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
+          ruby-version: '3.2'
           bundler-cache: true
 
       - name: Setup test database
         run: |
-          bin/rails db:create
-          bin/rails db:migrate
+          bundle exec rails db:create
+          bundle exec rails db:schema:load
 
       - name: Run unit tests
-        run: bin/rails test || true
+        run: bundle exec rails test
 
   system-test:
     runs-on: ubuntu-latest
@@ -57,15 +60,16 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
+          ruby-version: '3.2'
           bundler-cache: true
 
       - name: Setup test database
         run: |
-          bin/rails db:create
-          bin/rails db:migrate
+          bundle exec rails db:create
+          bundle exec rails db:schema:load
 
       - name: Run system tests
-        run: bin/rails test:system || true
+        run: bundle exec rails test:system
 
       - name: Upload screenshots
         if: failure()
